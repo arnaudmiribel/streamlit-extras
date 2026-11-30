@@ -44,11 +44,11 @@ path = "scripts/hatch_build.py"
 [dependency-groups]
 dev = [
   "pytest >= 7.4.4",
-  "mypy==2.1.0",
+  "mypy==2.4.1",
   "numpy<2.5",  # Keep the existing stub compatibility constraint until numpy 2.5 is validated
-  "ty==0.0.74",
+  "ty==0.0.110",
   "pre-commit >= 3.0.0",
-  "ruff==0.16.5",
+  "ruff==0.17.6",
   "types-requests",
   "types-python-dateutil",
   "types-pytz",
