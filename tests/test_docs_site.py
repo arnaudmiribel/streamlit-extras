@@ -96,6 +96,8 @@ def test_docs_theme_has_compact_navigation_and_readable_accents() -> None:
 
     assert "name: shadcn" in config
     assert "icon: assets/logo.png" in config
+    assert "show_stargazers: true" in config
+    assert 'fetchStargazers("{{ config.repo_url }}")' in (ROOT / "overrides/main.html").read_text(encoding="utf-8")
     assert "navigation.expand" not in config
     assert "- Browse extras: extras/index.md" in config
     assert "- Extras reference: extras/" in config
@@ -166,6 +168,8 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
     coffee_html = (site_dir / "extras/buy_me_a_coffee/index.html").read_text(encoding="utf-8")
     catalog_html = (site_dir / "extras/index.html").read_text(encoding="utf-8")
     for page_html in (home_html, getting_started_html, catalog_html, reference_html):
+        assert '<span id="stargazers"' in page_html
+        assert 'fetchStargazers("https://github.com/arnaudmiribel/streamlit-extras")' in page_html
         assert "bg-gradient-to-b from-background via-background/80 to-background/50 blur-xs" not in page_html
         assert re.search(r'src="(?:\.\./)*js/dark\.js"', page_html)
         assert 'title="Toggle theme"' in page_html
@@ -179,6 +183,14 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
             < page_html.index('class="typography')
         )
     assert reference_html.index("For AI agents") < reference_html.index("Extras reference")
+    for name, slug in (
+        ("Directory Tree", "directory_tree"),
+        ("Chart.js Chart", "chartjs_chart"),
+        ("Image Crop", "image_crop"),
+    ):
+        assert f'<a href="{slug}/">{name}</a>' in catalog_html
+        assert (site_dir / "extras" / slug / "index.html").is_file()
+    assert "to reveal a short piece of content" not in catalog_html
     assert "extras-eyebrow" not in home_html
     assert re.search(r'<h1 class="scroll-m-20[^>]*>\s*Stoggle\s*</h1>', reference_html)
     coffee_heading = re.search(
