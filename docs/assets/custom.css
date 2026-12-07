@@ -93,7 +93,23 @@
   margin: 1rem 0 1.5rem;
   border: 1px solid var(--extras-border);
   border-radius: 0.5rem;
-  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.typography div.codehilite > pre,
+.typography div.codehilite > .table-wrapper {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  max-height: 650px;
+  overflow: auto;
+}
+
+.typography div.codehilite .codehilitetable pre {
+  max-height: none;
 }
 
 .typography div.codehilite pre,
@@ -107,18 +123,24 @@
 
 .typography div.codehilite pre > code {
   display: block;
-  min-width: max-content;
+  min-width: 0;
+  max-width: 100%;
   padding: 0.9rem 1rem;
   border: 0;
   border-radius: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .typography div.codehilite .highlighttable {
   margin: 0;
 }
 
-.typography div.codehilite .highlighttable pre > code {
+.typography div.codehilite .codehilitetable pre > code {
   min-width: 0;
+  max-width: none;
+  white-space: pre;
+  overflow-wrap: normal;
 }
 
 .typography div.codehilite .highlighttable .linenos {
@@ -130,9 +152,9 @@
   padding: 0;
 }
 
-[data-slot="sidebar-menu-button"][data-active="true"][href="."],
-[data-slot="sidebar-menu-button"][data-active="true"][href="./"] {
-  box-shadow: none;
+.typography .doc-heading > code {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 #page-header {
@@ -159,9 +181,11 @@
   font-weight: 600;
 }
 
-.extras-copy-page:hover {
+.extras-copy-page:hover,
+.extras-copy-page:focus-visible {
   border-color: var(--extras-accent-hover);
-  color: var(--extras-accent-hover);
+  background: var(--extras-accent-hover);
+  color: var(--extras-button-text);
 }
 
 .extras-copy-page:focus-visible {
@@ -177,10 +201,31 @@
   margin: 1rem 0 1.5rem;
 }
 
+.typography details {
+  border-bottom: 0;
+}
+
+.typography hr {
+  display: none;
+}
+
 .typography details.extras-example > summary {
   cursor: pointer;
   color: var(--foreground);
   font-weight: 600;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.35rem;
+  background: var(--extras-code-surface);
+}
+
+.typography details.extras-example > summary:hover,
+.typography details.extras-example > summary:focus-visible {
+  color: var(--extras-accent-hover);
+  text-decoration: none;
+}
+
+.typography details.extras-example[open] > summary {
+  border-radius: 0.35rem 0.35rem 0 0;
 }
 
 .typography details.extras-example > summary:focus-visible {

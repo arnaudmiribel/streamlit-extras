@@ -4,8 +4,8 @@ Find a focused addition for your Streamlit app in the [full list below](#all-ext
 
 A few places to start:
 
-- [Toggle button](stoggle.md) to reveal a short piece of content.
-- [Dataframe explorer](dataframe_explorer.md) to add filtering controls to a dataframe.
-- [Chart container](chart_container.md) to explore the data behind a chart.
+- [Directory Tree](directory_tree.md) to browse collapsible folders with Material icons and optional click-to-select.
+- [Chart.js Chart](chartjs_chart.md) to render interactive charts that follow your Streamlit theme.
+- [Image Crop](image_crop.md) to let users crop an image by adjusting its bounds.
 
 Want to contribute a new entry? See [Contributing](../contributing.md).

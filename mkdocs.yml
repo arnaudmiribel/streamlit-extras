@@ -14,7 +14,7 @@ theme:
   custom_dir: overrides
   favicon: assets/logo.png
   icon: assets/logo.png
-  show_stargazers: false
+  show_stargazers: true
   hide_source_files: true
   show_datetime: false
   pygments_style:
@@ -29,6 +29,9 @@ plugins:
       handlers:
         python:
           options:
+            show_signature: false
+            show_overloads: false
+            show_root_full_path: false
             show_signature_annotations: false
             separate_signature: false
             extra:

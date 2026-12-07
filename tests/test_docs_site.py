@@ -96,6 +96,8 @@ def test_docs_theme_has_compact_navigation_and_readable_accents() -> None:
 
     assert "name: shadcn" in config
     assert "icon: assets/logo.png" in config
+    assert "show_stargazers: true" in config
+    assert 'fetchStargazers("{{ config.repo_url }}")' in (ROOT / "overrides/main.html").read_text(encoding="utf-8")
     assert "navigation.expand" not in config
     assert "- Browse extras: extras/index.md" in config
     assert "- Extras reference: extras/" in config
@@ -110,6 +112,53 @@ def test_docs_theme_has_compact_navigation_and_readable_accents() -> None:
     )
     assert ".extras-copy-page" in css
     assert "dark" in css
+    assert "bg-gradient-to-b from-background via-background/80 to-background/50 blur-xs" not in (
+        ROOT / "overrides/main.html"
+    ).read_text(encoding="utf-8")
+
+
+def test_docs_controls_have_theme_aware_interaction_styles() -> None:
+    css = (DOCS / "assets/custom.css").read_text(encoding="utf-8")
+    config = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    agent_guide = (DOCS / "agents.md").read_text(encoding="utf-8")
+
+    assert "show_signature: false" in config
+    assert "show_overloads: false" in config
+    assert "show_root_full_path: false" in config
+    assert "segmented control" in agent_guide
+    assert "Table, Bar chart, or Line chart" in agent_guide
+    assert ".extras-copy-page:hover,\n.extras-copy-page:focus-visible" in css
+    assert re.search(
+        r"\.extras-copy-page:hover,\s*\.extras-copy-page:focus-visible\s*\{[^}]*"
+        r"background: var\(--extras-accent-hover\);[^}]*color: var\(--extras-button-text\);",
+        css,
+    )
+    assert ".typography .doc-heading > code {" in css
+    assert "overflow-wrap: anywhere;" in css
+    assert ".typography details.extras-example[open] > summary" in css
+    summary_styles = css.split(".typography details.extras-example > summary {", maxsplit=1)[1].split("}", maxsplit=1)[
+        0
+    ]
+    assert "background: var(--extras-code-surface);" in summary_styles
+    assert "border-left" not in summary_styles
+    assert "border-left-color" not in css
+    assert re.search(r"\.typography details\s*\{[^}]*border-bottom: 0;", css)
+    assert re.search(r"\.typography hr\s*\{[^}]*display: none;", css)
+    assert re.search(r"details\.extras-example > summary:focus-visible\s*\{[^}]*text-decoration: none;", css)
+
+
+def test_docs_code_blocks_scroll_within_article() -> None:
+    css = (DOCS / "assets/custom.css").read_text(encoding="utf-8")
+    assert re.search(r"\.typography div\.codehilite\s*\{[^}]*max-width: 100%;", css)
+    assert re.search(
+        r"\.typography div\.codehilite > pre,\s*"
+        r"\.typography div\.codehilite > \.table-wrapper\s*\{[^}]*overflow: auto;",
+        css,
+    )
+    assert ".typography div.codehilite .codehilitetable pre {" in css
+    assert re.search(r"\.typography div\.codehilite\s*\{[^}]*overflow: hidden;", css)
+    assert re.search(r"\.typography div\.codehilite pre > code\s*\{[^}]*white-space: pre-wrap;", css)
+    assert re.search(r"\.typography div\.codehilite \.codehilitetable pre > code\s*\{[^}]*white-space: pre;", css)
 
 
 def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
@@ -140,8 +189,15 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
     home_html = (site_dir / "index.html").read_text(encoding="utf-8")
     getting_started_html = (site_dir / "getting_started/index.html").read_text(encoding="utf-8")
     reference_html = (site_dir / "extras/stoggle/index.html").read_text(encoding="utf-8")
+    coffee_html = (site_dir / "extras/buy_me_a_coffee/index.html").read_text(encoding="utf-8")
+    card_html = (site_dir / "extras/card_selector/index.html").read_text(encoding="utf-8")
+    directory_html = (site_dir / "extras/directory_tree/index.html").read_text(encoding="utf-8")
+    diagrams_html = (site_dir / "extras/diagrams/index.html").read_text(encoding="utf-8")
     catalog_html = (site_dir / "extras/index.html").read_text(encoding="utf-8")
     for page_html in (home_html, getting_started_html, catalog_html, reference_html):
+        assert '<span id="stargazers"' in page_html
+        assert 'fetchStargazers("https://github.com/arnaudmiribel/streamlit-extras")' in page_html
+        assert "bg-gradient-to-b from-background via-background/80 to-background/50 blur-xs" not in page_html
         assert re.search(r'src="(?:\.\./)*js/dark\.js"', page_html)
         assert 'title="Toggle theme"' in page_html
         assert re.search(r'<img[^>]+src="(?:\.\./)*assets/logo\.png"[^>]*>', page_html)
@@ -154,8 +210,42 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
             < page_html.index('class="typography')
         )
     assert reference_html.index("For AI agents") < reference_html.index("Extras reference")
+    for name, slug in (
+        ("Directory Tree", "directory_tree"),
+        ("Chart.js Chart", "chartjs_chart"),
+        ("Image Crop", "image_crop"),
+    ):
+        assert f'<a href="{slug}/">{name}</a>' in catalog_html
+        assert (site_dir / "extras" / slug / "index.html").is_file()
+    assert "to reveal a short piece of content" not in catalog_html
+    assert card_html.count('<h2 id="src.streamlit_extras.card_selector.card_selector"') == 1
+    card_heading = re.search(
+        r'<h2 id="src\.streamlit_extras\.card_selector\.card_selector"[^>]*>(.*?)</h2>', card_html, re.DOTALL
+    )
+    assert card_heading is not None
+    assert card_heading.group(1).count('<span class="n">card_selector</span>') == 1
+    assert 'class="doc-overloads"' not in card_html
+    assert '<span class="doc-section-title">Parameters:</span>' in card_html
+    for page_html in (directory_html, diagrams_html):
+        assert re.search(
+            r'<h2 id="examples">Examples</h2>.*?<div class="language-python codehilite"><pre>', page_html, re.DOTALL
+        )
+        assert '<div class="language-python codehilite"><div class="table-wrapper">' in page_html
+    built_css = (site_dir / "assets/custom.css").read_text(encoding="utf-8")
+    assert ".typography div.codehilite > .table-wrapper" in built_css
+    assert "max-height: 650px;\n  overflow: auto;" in built_css
+    assert "white-space: pre-wrap;" in built_css
     assert "extras-eyebrow" not in home_html
     assert re.search(r'<h1 class="scroll-m-20[^>]*>\s*Stoggle\s*</h1>', reference_html)
+    coffee_heading = re.search(
+        r'<h2 id="src\.streamlit_extras\.buy_me_a_coffee\.button"[^>]*>\s*<code[^>]*>(.*?)</code>',
+        coffee_html,
+        re.DOTALL,
+    )
+    assert coffee_heading is not None
+    assert '<span class="n">button</span>' in coffee_heading.group(1)
+    assert "username" not in coffee_heading.group(1)
+    assert '<span class="doc-section-title">Parameters:</span>' in coffee_html
     assert "streamlit_extras.stoggle import stoggle" in reference_html
     for page_html in (getting_started_html, reference_html):
         assert re.search(r'<link id="pygments-light"[^>]*href="[^"]*css/pygments/shadcn-light.css"', page_html)

@@ -8,7 +8,7 @@ Describe the interaction, the inputs and outputs, and where the result should ap
 
 For example:
 
-> Add a small extra that presents three choices in a Streamlit app. Follow the nearest existing extra, provide a runnable gallery example, use the app theme, and test selection and keyboard interaction.
+> Add a compact, keyboard-accessible segmented control for choosing one of three chart views: Table, Bar chart, or Line chart. Accept the options and an initial selection as inputs, return the selected view, and show it switching a sample dataset between those views in a runnable gallery example. Follow the nearest existing extra, use the app theme, and test selection and keyboard interaction.
 
 ## What to check before a pull request
 
