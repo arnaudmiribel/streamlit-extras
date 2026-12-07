@@ -130,9 +130,9 @@
   padding: 0;
 }
 
-[data-slot="sidebar-menu-button"][data-active="true"][href="."],
-[data-slot="sidebar-menu-button"][data-active="true"][href="./"] {
-  box-shadow: none;
+.typography .doc-heading > code {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 #page-header {
@@ -159,9 +159,11 @@
   font-weight: 600;
 }
 
-.extras-copy-page:hover {
+.extras-copy-page:hover,
+.extras-copy-page:focus-visible {
   border-color: var(--extras-accent-hover);
-  color: var(--extras-accent-hover);
+  background: var(--extras-accent-hover);
+  color: var(--extras-button-text);
 }
 
 .extras-copy-page:focus-visible {
@@ -181,6 +183,20 @@
   cursor: pointer;
   color: var(--foreground);
   font-weight: 600;
+  padding: 0.6rem 0.75rem;
+  border-left: 3px solid var(--extras-accent);
+  border-radius: 0.35rem;
+  background: var(--extras-code-surface);
+}
+
+.typography details.extras-example > summary:hover,
+.typography details.extras-example > summary:focus-visible {
+  border-left-color: var(--extras-accent-hover);
+  color: var(--extras-accent-hover);
+}
+
+.typography details.extras-example[open] > summary {
+  border-radius: 0.35rem 0.35rem 0 0;
 }
 
 .typography details.extras-example > summary:focus-visible {

@@ -110,6 +110,29 @@ def test_docs_theme_has_compact_navigation_and_readable_accents() -> None:
     )
     assert ".extras-copy-page" in css
     assert "dark" in css
+    assert "bg-gradient-to-b from-background via-background/80 to-background/50 blur-xs" not in (
+        ROOT / "overrides/main.html"
+    ).read_text(encoding="utf-8")
+
+
+def test_docs_controls_have_theme_aware_interaction_styles() -> None:
+    css = (DOCS / "assets/custom.css").read_text(encoding="utf-8")
+    config = (ROOT / "mkdocs.yml").read_text(encoding="utf-8")
+    agent_guide = (DOCS / "agents.md").read_text(encoding="utf-8")
+
+    assert "show_signature: false" in config
+    assert "segmented control" in agent_guide
+    assert "Table, Bar chart, or Line chart" in agent_guide
+    assert ".extras-copy-page:hover,\n.extras-copy-page:focus-visible" in css
+    assert re.search(
+        r"\.extras-copy-page:hover,\s*\.extras-copy-page:focus-visible\s*\{[^}]*"
+        r"background: var\(--extras-accent-hover\);[^}]*color: var\(--extras-button-text\);",
+        css,
+    )
+    assert ".typography .doc-heading > code {" in css
+    assert "overflow-wrap: anywhere;" in css
+    assert ".typography details.extras-example[open] > summary" in css
+    assert "border-left: 3px solid var(--extras-accent);" in css
 
 
 def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
@@ -140,8 +163,10 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
     home_html = (site_dir / "index.html").read_text(encoding="utf-8")
     getting_started_html = (site_dir / "getting_started/index.html").read_text(encoding="utf-8")
     reference_html = (site_dir / "extras/stoggle/index.html").read_text(encoding="utf-8")
+    coffee_html = (site_dir / "extras/buy_me_a_coffee/index.html").read_text(encoding="utf-8")
     catalog_html = (site_dir / "extras/index.html").read_text(encoding="utf-8")
     for page_html in (home_html, getting_started_html, catalog_html, reference_html):
+        assert "bg-gradient-to-b from-background via-background/80 to-background/50 blur-xs" not in page_html
         assert re.search(r'src="(?:\.\./)*js/dark\.js"', page_html)
         assert 'title="Toggle theme"' in page_html
         assert re.search(r'<img[^>]+src="(?:\.\./)*assets/logo\.png"[^>]*>', page_html)
@@ -156,6 +181,15 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
     assert reference_html.index("For AI agents") < reference_html.index("Extras reference")
     assert "extras-eyebrow" not in home_html
     assert re.search(r'<h1 class="scroll-m-20[^>]*>\s*Stoggle\s*</h1>', reference_html)
+    coffee_heading = re.search(
+        r'<h2 id="src\.streamlit_extras\.buy_me_a_coffee\.button"[^>]*>\s*<code[^>]*>(.*?)</code>',
+        coffee_html,
+        re.DOTALL,
+    )
+    assert coffee_heading is not None
+    assert '<span class="n">button</span>' in coffee_heading.group(1)
+    assert "username" not in coffee_heading.group(1)
+    assert '<span class="doc-section-title">Parameters:</span>' in coffee_html
     assert "streamlit_extras.stoggle import stoggle" in reference_html
     for page_html in (getting_started_html, reference_html):
         assert re.search(r'<link id="pygments-light"[^>]*href="[^"]*css/pygments/shadcn-light.css"', page_html)
