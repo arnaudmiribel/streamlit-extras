@@ -123,6 +123,8 @@ def test_docs_controls_have_theme_aware_interaction_styles() -> None:
     agent_guide = (DOCS / "agents.md").read_text(encoding="utf-8")
 
     assert "show_signature: false" in config
+    assert "show_overloads: false" in config
+    assert "show_root_full_path: false" in config
     assert "segmented control" in agent_guide
     assert "Table, Bar chart, or Line chart" in agent_guide
     assert ".extras-copy-page:hover,\n.extras-copy-page:focus-visible" in css
@@ -140,6 +142,9 @@ def test_docs_controls_have_theme_aware_interaction_styles() -> None:
     assert "background: var(--extras-code-surface);" in summary_styles
     assert "border-left" not in summary_styles
     assert "border-left-color" not in css
+    assert re.search(r"\.typography details\s*\{[^}]*border-bottom: 0;", css)
+    assert re.search(r"\.typography hr\s*\{[^}]*display: none;", css)
+    assert re.search(r"details\.extras-example > summary:focus-visible\s*\{[^}]*text-decoration: none;", css)
 
 
 def test_docs_code_blocks_scroll_within_article() -> None:
@@ -151,6 +156,9 @@ def test_docs_code_blocks_scroll_within_article() -> None:
         css,
     )
     assert ".typography div.codehilite .codehilitetable pre {" in css
+    assert re.search(r"\.typography div\.codehilite\s*\{[^}]*overflow: hidden;", css)
+    assert re.search(r"\.typography div\.codehilite pre > code\s*\{[^}]*white-space: pre-wrap;", css)
+    assert re.search(r"\.typography div\.codehilite \.codehilitetable pre > code\s*\{[^}]*white-space: pre;", css)
 
 
 def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
@@ -182,6 +190,7 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
     getting_started_html = (site_dir / "getting_started/index.html").read_text(encoding="utf-8")
     reference_html = (site_dir / "extras/stoggle/index.html").read_text(encoding="utf-8")
     coffee_html = (site_dir / "extras/buy_me_a_coffee/index.html").read_text(encoding="utf-8")
+    card_html = (site_dir / "extras/card_selector/index.html").read_text(encoding="utf-8")
     directory_html = (site_dir / "extras/directory_tree/index.html").read_text(encoding="utf-8")
     diagrams_html = (site_dir / "extras/diagrams/index.html").read_text(encoding="utf-8")
     catalog_html = (site_dir / "extras/index.html").read_text(encoding="utf-8")
@@ -209,6 +218,14 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
         assert f'<a href="{slug}/">{name}</a>' in catalog_html
         assert (site_dir / "extras" / slug / "index.html").is_file()
     assert "to reveal a short piece of content" not in catalog_html
+    assert card_html.count('<h2 id="src.streamlit_extras.card_selector.card_selector"') == 1
+    card_heading = re.search(
+        r'<h2 id="src\.streamlit_extras\.card_selector\.card_selector"[^>]*>(.*?)</h2>', card_html, re.DOTALL
+    )
+    assert card_heading is not None
+    assert card_heading.group(1).count('<span class="n">card_selector</span>') == 1
+    assert 'class="doc-overloads"' not in card_html
+    assert '<span class="doc-section-title">Parameters:</span>' in card_html
     for page_html in (directory_html, diagrams_html):
         assert re.search(
             r'<h2 id="examples">Examples</h2>.*?<div class="language-python codehilite"><pre>', page_html, re.DOTALL
@@ -217,6 +234,7 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
     built_css = (site_dir / "assets/custom.css").read_text(encoding="utf-8")
     assert ".typography div.codehilite > .table-wrapper" in built_css
     assert "max-height: 650px;\n  overflow: auto;" in built_css
+    assert "white-space: pre-wrap;" in built_css
     assert "extras-eyebrow" not in home_html
     assert re.search(r'<h1 class="scroll-m-20[^>]*>\s*Stoggle\s*</h1>', reference_html)
     coffee_heading = re.search(

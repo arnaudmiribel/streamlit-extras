@@ -95,10 +95,15 @@
   border-radius: 0.5rem;
   min-width: 0;
   max-width: 100%;
+  overflow: hidden;
 }
 
 .typography div.codehilite > pre,
 .typography div.codehilite > .table-wrapper {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   max-height: 650px;
   overflow: auto;
 }
@@ -118,18 +123,24 @@
 
 .typography div.codehilite pre > code {
   display: block;
-  min-width: max-content;
+  min-width: 0;
+  max-width: 100%;
   padding: 0.9rem 1rem;
   border: 0;
   border-radius: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .typography div.codehilite .highlighttable {
   margin: 0;
 }
 
-.typography div.codehilite .highlighttable pre > code {
+.typography div.codehilite .codehilitetable pre > code {
   min-width: 0;
+  max-width: none;
+  white-space: pre;
+  overflow-wrap: normal;
 }
 
 .typography div.codehilite .highlighttable .linenos {
@@ -190,6 +201,14 @@
   margin: 1rem 0 1.5rem;
 }
 
+.typography details {
+  border-bottom: 0;
+}
+
+.typography hr {
+  display: none;
+}
+
 .typography details.extras-example > summary {
   cursor: pointer;
   color: var(--foreground);
@@ -202,6 +221,7 @@
 .typography details.extras-example > summary:hover,
 .typography details.extras-example > summary:focus-visible {
   color: var(--extras-accent-hover);
+  text-decoration: none;
 }
 
 .typography details.extras-example[open] > summary {
