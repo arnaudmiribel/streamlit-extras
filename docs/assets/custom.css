@@ -93,7 +93,18 @@
   margin: 1rem 0 1.5rem;
   border: 1px solid var(--extras-border);
   border-radius: 0.5rem;
-  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.typography div.codehilite > pre,
+.typography div.codehilite > .table-wrapper {
+  max-height: 650px;
+  overflow: auto;
+}
+
+.typography div.codehilite .codehilitetable pre {
+  max-height: none;
 }
 
 .typography div.codehilite pre,
@@ -184,14 +195,12 @@
   color: var(--foreground);
   font-weight: 600;
   padding: 0.6rem 0.75rem;
-  border-left: 3px solid var(--extras-accent);
   border-radius: 0.35rem;
   background: var(--extras-code-surface);
 }
 
 .typography details.extras-example > summary:hover,
 .typography details.extras-example > summary:focus-visible {
-  border-left-color: var(--extras-accent-hover);
   color: var(--extras-accent-hover);
 }
 

@@ -134,7 +134,23 @@ def test_docs_controls_have_theme_aware_interaction_styles() -> None:
     assert ".typography .doc-heading > code {" in css
     assert "overflow-wrap: anywhere;" in css
     assert ".typography details.extras-example[open] > summary" in css
-    assert "border-left: 3px solid var(--extras-accent);" in css
+    summary_styles = css.split(".typography details.extras-example > summary {", maxsplit=1)[1].split("}", maxsplit=1)[
+        0
+    ]
+    assert "background: var(--extras-code-surface);" in summary_styles
+    assert "border-left" not in summary_styles
+    assert "border-left-color" not in css
+
+
+def test_docs_code_blocks_scroll_within_article() -> None:
+    css = (DOCS / "assets/custom.css").read_text(encoding="utf-8")
+    assert re.search(r"\.typography div\.codehilite\s*\{[^}]*max-width: 100%;", css)
+    assert re.search(
+        r"\.typography div\.codehilite > pre,\s*"
+        r"\.typography div\.codehilite > \.table-wrapper\s*\{[^}]*overflow: auto;",
+        css,
+    )
+    assert ".typography div.codehilite .codehilitetable pre {" in css
 
 
 def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
@@ -166,6 +182,8 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
     getting_started_html = (site_dir / "getting_started/index.html").read_text(encoding="utf-8")
     reference_html = (site_dir / "extras/stoggle/index.html").read_text(encoding="utf-8")
     coffee_html = (site_dir / "extras/buy_me_a_coffee/index.html").read_text(encoding="utf-8")
+    directory_html = (site_dir / "extras/directory_tree/index.html").read_text(encoding="utf-8")
+    diagrams_html = (site_dir / "extras/diagrams/index.html").read_text(encoding="utf-8")
     catalog_html = (site_dir / "extras/index.html").read_text(encoding="utf-8")
     for page_html in (home_html, getting_started_html, catalog_html, reference_html):
         assert '<span id="stargazers"' in page_html
@@ -191,6 +209,14 @@ def test_built_docs_copy_source_is_markdown(tmp_path: Path) -> None:
         assert f'<a href="{slug}/">{name}</a>' in catalog_html
         assert (site_dir / "extras" / slug / "index.html").is_file()
     assert "to reveal a short piece of content" not in catalog_html
+    for page_html in (directory_html, diagrams_html):
+        assert re.search(
+            r'<h2 id="examples">Examples</h2>.*?<div class="language-python codehilite"><pre>', page_html, re.DOTALL
+        )
+        assert '<div class="language-python codehilite"><div class="table-wrapper">' in page_html
+    built_css = (site_dir / "assets/custom.css").read_text(encoding="utf-8")
+    assert ".typography div.codehilite > .table-wrapper" in built_css
+    assert "max-height: 650px;\n  overflow: auto;" in built_css
     assert "extras-eyebrow" not in home_html
     assert re.search(r'<h1 class="scroll-m-20[^>]*>\s*Stoggle\s*</h1>', reference_html)
     coffee_heading = re.search(
