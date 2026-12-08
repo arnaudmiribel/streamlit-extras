@@ -12,5 +12,5 @@ jobs:
       - uses: actions/setup-python@v7.1.0
         with:
           python-version: '3.x'
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
       - uses: pre-commit/action@v3.0.1
