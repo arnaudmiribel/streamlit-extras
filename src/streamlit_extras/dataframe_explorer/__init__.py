@@ -53,13 +53,17 @@ def dataframe_explorer(df: pd.DataFrame, case: bool = True) -> pd.DataFrame:
             # Treat columns with < 10 unique values as categorical
             if isinstance(df[column].dtype, pd.CategoricalDtype) or df[column].nunique() < 10:
                 left.write("↳")
+                options = list(df[column].dropna().unique())
                 filters[column] = right.multiselect(
                     f"Values for {column}",
-                    df[column].unique(),
-                    default=list(df[column].unique()),
+                    options,
+                    default=options,
                     key=f"{random_key_base}_{column}",
                 )
-                df = df[df[column].isin(filters[column])]
+                mask = df[column].isin(filters[column])
+                if len(filters[column]) == len(options):
+                    mask |= df[column].isna()
+                df = df[mask]
             elif is_numeric_dtype(df[column]):
                 left.write("↳")
                 _min = float(df[column].min())
@@ -95,7 +99,7 @@ def dataframe_explorer(df: pd.DataFrame, case: bool = True) -> pd.DataFrame:
                     key=f"{random_key_base}_{column}",
                 )
                 if filters[column]:
-                    df = df[df[column].str.contains(filters[column], case=case)]
+                    df = df[df[column].astype("string").str.contains(filters[column], case=case, na=False)]
 
     return df
 
