@@ -87,7 +87,8 @@ def dataframe_explorer(df: pd.DataFrame, case: bool = True) -> pd.DataFrame:
                 if len(filters[column]) == 2:
                     filters[column] = tuple(map(pd.to_datetime, filters[column]))
                     start_date, end_date = filters[column]
-                    df = df.loc[df[column].between(start_date, end_date)]
+                    # Compare whole days, so that the last day is included
+                    df = df.loc[df[column].dt.normalize().between(start_date, end_date)]
             else:
                 left.write("↳")
                 filters[column] = right.text_input(
